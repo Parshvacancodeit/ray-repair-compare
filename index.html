@@ -186,7 +186,45 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
   .hint { display: none; }
   section { padding-block: 40px 0; }
 }
-@media (prefers-reduced-motion: reduce) { .layer img { transition: none; } }
+/* ---------- three-model gallery: angled cards that open up on hover ---------- */
+.trio {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  margin-top: 26px; perspective: 1400px; padding-block: 18px;
+}
+.tcard {
+  margin: 0; position: relative; border-radius: 10px; overflow: hidden;
+  background: #000; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px rgba(0,0,0,0.9);
+  transform-style: preserve-3d; transform-origin: center center;
+  transition: transform 520ms cubic-bezier(.2,.8,.2,1), box-shadow 520ms ease, filter 400ms ease, opacity 400ms ease;
+  will-change: transform;
+}
+.tcard:nth-child(1) { transform: rotateY(16deg) translateZ(-30px); }
+.tcard:nth-child(2) { transform: translateZ(-10px); }
+.tcard:nth-child(3) { transform: rotateY(-16deg) translateZ(-30px); }
+.tcard img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.tcard figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+  background: linear-gradient(transparent, rgba(5,6,9,0.88));
+  display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #fff;
+}
+.tcard figcaption b { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.tcard figcaption span { color: #c7ccd6; font-size: 12.5px; }
+.trio:hover .tcard { filter: brightness(.55) saturate(.8); }
+.trio .tcard:hover {
+  transform: rotateY(0) translateZ(90px) scale(1.32); z-index: 3;
+  filter: none; box-shadow: 0 0 0 1px var(--accent), 0 40px 80px -24px rgba(0,0,0,0.95);
+}
+.trio .tcard:nth-child(1):hover { transform: translateX(14%) rotateY(0) translateZ(90px) scale(1.32); }
+.trio .tcard:nth-child(3):hover { transform: translateX(-14%) rotateY(0) translateZ(90px) scale(1.32); }
+@media (max-width: 760px) {
+  .trio { grid-template-columns: 1fr; perspective: none; }
+  .tcard, .tcard:nth-child(n) { transform: none; }
+  .trio:hover .tcard { filter: none; }
+  .trio .tcard:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer img, .tcard { transition: none; }
+}
 </style>
 </head>
 <body>
@@ -229,6 +267,26 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
   </div>
   <p class="viewer-note">Frames from the LS_Imidera sequence, rendered by Unreal's path tracer at 1920×1080. Both sides share the same exposure and tonemapping. Use <kbd>←</kbd> <kbd>→</kbd> on the handle for fine steps.</p>
   </div>
+
+  <section>
+    <div class="eyebrow">Our networks</div>
+    <h2>Three models, one door</h2>
+    <div class="trio" id="trio">
+      <figure class="tcard">
+        <img src="img/door_kpn.jpg" alt="Door crop denoised by nb-KPN" loading="lazy">
+        <figcaption><b>nb-KPN</b><span>predicts per-pixel 5&times;5 kernels at three scales</span></figcaption>
+      </figure>
+      <figure class="tcard">
+        <img src="img/door_nbrae.jpg" alt="Door crop denoised by the motion-aware nb-rae" loading="lazy">
+        <figcaption><b>Motion-aware nb-rae</b><span>recurrent U-Net, memory warped by motion</span></figcaption>
+      </figure>
+      <figure class="tcard">
+        <img src="img/door_direct.jpg" alt="Door crop denoised by nb-Direct" loading="lazy">
+        <figcaption><b>nb-Direct</b><span>U-Net that regresses the lighting directly</span></figcaption>
+      </figure>
+    </div>
+    <p class="caption">Hover a card to open it up. Same crop of an LS_Imidera door, each network's output.</p>
+  </section>
 
   <section>
     <div class="eyebrow">Results</div>
@@ -299,9 +357,7 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
 (function () {
   var SCENES = [
     { id: "hall", name: "Arcade hall", frame: 425, thumb: "img/hall_thumb.jpg",
-      noisy: "img/hall_noisy.jpg", ours: "img/hall_s3area_et.jpg" },
-    { id: "rooftops", name: "Rooftops", frame: 620, thumb: "img/rooftops_thumb.jpg",
-      noisy: "img/rooftops_noisy.jpg", ours: "img/rooftops_s3area_et.jpg" }
+      noisy: "img/hall_noisy.jpg", ours: "img/hall_s3area_et.jpg" }
   ];
 
   var viewer = document.getElementById("viewer");
