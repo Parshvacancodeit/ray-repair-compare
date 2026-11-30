@@ -290,13 +290,6 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
     <p class="caption">Three of our networks against their 1-spp input: nb-KPN and nb-Direct on the LS_Imidera door, Motion-aware nb-rae (our final model) on the arcade hall. Hover a card, click to open it, drag to compare.</p>
   </section>
 
-  <section>
-    <div class="eyebrow">Another scene</div>
-    <h2>Arcade hall, 1 spp vs our denoiser</h2>
-    <div class="stage" style="margin-top:22px">
-      <div class="viewer" id="hallViewer" role="group" aria-label="Arcade hall: 1 spp against the denoised frame"></div>
-    </div>
-  </section>
 
   <div class="modal" id="modal" hidden>
     <div class="modal-backdrop" data-close></div>
@@ -469,9 +462,6 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
   modal.addEventListener("click", function (e) { if (e.target.hasAttribute("data-close")) closeModal(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
 
-  // ---- arcade hall: full inline slider
-  compare(document.getElementById("hallViewer"), "img/hall_noisy.jpg", "img/hall_s3area_et.jpg",
-          "1 sample per pixel", 'Denoised<span class="tag">Ray Repair</span>', true);
 })();
 </script>
 </body>
