@@ -287,7 +287,7 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
 
   <section class="hero-cards">
     <div class="cards" id="cards"></div>
-    <p class="caption">Same 1-spp door frame from LS_Imidera, three of our networks. Hover a card, click to open it, drag to compare.</p>
+    <p class="caption">Three of our networks against their 1-spp input: nb-KPN and nb-Direct on the LS_Imidera door, Motion-aware nb-rae (our final model) on the arcade hall. Hover a card, click to open it, drag to compare.</p>
   </section>
 
   <section>
@@ -377,11 +377,11 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
 
 <script>
 (function () {
-  var NOISY = "img/door_noisy.jpg";
+  var DOOR = "img/door_noisy.jpg", HALL = "img/hall_noisy.jpg";
   var MODELS = [
-    { id: "kpn", name: "nb-KPN", desc: "per-pixel 5×5 kernels at three scales", out: null },
-    { id: "rae", name: "Motion-aware nb-rae", desc: "recurrent U-Net, memory warped by motion", out: "img/door_nbrae.jpg" },
-    { id: "direct", name: "nb-Direct", desc: "U-Net that regresses the lighting directly", out: "img/door_direct.jpg" }
+    { id: "kpn", name: "nb-KPN", desc: "per-pixel 5×5 kernels at three scales · door", noisy: DOOR, out: "img/door_kpn.jpg" },
+    { id: "rae", name: "Motion-aware nb-rae", desc: "recurrent U-Net, memory warped by motion · arcade hall in UE", noisy: HALL, out: "img/hall_s3area_et.jpg" },
+    { id: "direct", name: "nb-Direct", desc: "U-Net that regresses the lighting directly · door", noisy: DOOR, out: "img/door_direct.jpg" }
   ];
   var ARROWS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6"/><path d="M15 6l6 6-6 6"/></svg>';
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
@@ -437,7 +437,7 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
     var card = el("div", "ccard"); card.tabIndex = 0; card.setAttribute("role", "button");
     card.setAttribute("aria-label", "Open the " + m.name + " comparison");
     var v = el("div", "viewer"); card.appendChild(v);
-    compare(v, NOISY, m.out, "1 spp", m.name, false);
+    compare(v, m.noisy, m.out, "1 spp", m.name, false);
     card.appendChild(el("span", "ccard-open", "Click to open"));
     var meta = el("div", "ccard-meta"); meta.appendChild(el("b", "", m.name)); meta.appendChild(el("span", "", m.desc));
     card.appendChild(meta);
@@ -452,7 +452,7 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
     document.getElementById("modalSub").textContent = "1 spp vs " + m.name;
     mView.style.setProperty("--zoom", 1);
     modal.hidden = false;
-    var set = compare(mView, NOISY, m.out, "1 sample per pixel", m.name, true);
+    var set = compare(mView, m.noisy, m.out, "1 sample per pixel", m.name, true);
     document.body.style.overflow = "hidden";
     modal.querySelector(".modal-close").focus();
     // gentle sweep so it reads as a slider
