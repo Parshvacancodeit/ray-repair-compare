@@ -185,7 +185,57 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
   .hint { display: none; }
   section { padding-block: 40px 0; }
 }
-/* ---------- three-model gallery: angled cards that open up on hover ---------- */
+/* ---------- hero: three slider cards that open up ---------- */
+.hero-cards { padding-block: 8px 0; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; perspective: 1400px; padding-block: 16px; }
+.ccard {
+  position: relative; border-radius: 12px; overflow: hidden; cursor: pointer; background: #000;
+  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px rgba(0,0,0,.9);
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(.2,.8,.2,1), box-shadow 520ms ease, filter 400ms ease;
+  outline: none;
+}
+.ccard:nth-child(1) { transform: rotateY(14deg) translateZ(-24px); }
+.ccard:nth-child(2) { transform: translateZ(-8px); }
+.ccard:nth-child(3) { transform: rotateY(-14deg) translateZ(-24px); }
+.cards:hover .ccard { filter: brightness(.6) saturate(.85); }
+.cards .ccard:hover, .ccard:focus-visible {
+  transform: rotateY(0) translateZ(70px) scale(1.12); z-index: 3; filter: none;
+  box-shadow: 0 0 0 1px var(--accent), 0 40px 80px -24px rgba(0,0,0,.95);
+}
+.cards .ccard:nth-child(1):hover { transform: translateX(5%) rotateY(0) translateZ(70px) scale(1.12); }
+.cards .ccard:nth-child(3):hover { transform: translateX(-5%) rotateY(0) translateZ(70px) scale(1.12); }
+.ccard .viewer { cursor: pointer; border-radius: 0; box-shadow: none; pointer-events: none; }
+.ccard .viewer .handle { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+.ccard-meta { padding: 12px 14px 14px; background: var(--panel); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.ccard-meta b { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+.ccard-meta span { color: var(--muted); font-size: 12.5px; text-align: right; }
+.ccard-open { position: absolute; top: 10px; right: 10px; z-index: 4; font-size: 12px; padding: 5px 10px; border-radius: 999px; background: var(--pill); color: #fff; opacity: 0; transition: opacity 300ms ease; }
+.ccard:hover .ccard-open, .ccard:focus-visible .ccard-open { opacity: 1; }
+.pending { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; background: repeating-linear-gradient(135deg, #15171c 0 14px, #1a1d23 14px 28px); color: var(--muted); font-size: 14px; }
+.pending b { display: block; color: var(--fg); font-size: 15px; margin-bottom: 4px; }
+
+/* modal */
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; perspective: 1600px;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(5,6,9,.78); backdrop-filter: blur(4px); animation: fadeIn 300ms ease; }
+.modal-panel { position: relative; width: min(1100px, 100%, calc(78vh * 16 / 9)); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 14px; padding: 18px 18px 14px; box-shadow: 0 40px 120px -30px rgba(0,0,0,.95);
+  animation: openUp 560ms cubic-bezier(.2,.8,.2,1); transform-origin: center center; }
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.modal-close { font: inherit; font-size: 26px; line-height: 1; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+.modal-close:hover, .modal-close:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+@keyframes openUp { from { opacity: 0; transform: rotateX(18deg) rotateY(-10deg) translateZ(-200px) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 760px) {
+  .cards { grid-template-columns: 1fr; perspective: none; }
+  .ccard, .ccard:nth-child(n), .cards .ccard:nth-child(n):hover { transform: none; }
+  .cards:hover .ccard { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ccard { transition: none; } .modal-panel, .modal-backdrop { animation: none; }
+}
+/* ---------- (unused) three-model gallery ---------- */
 .trio {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
   margin-top: 26px; perspective: 1400px; padding-block: 18px;
@@ -235,48 +285,30 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
     <p class="lede">A recurrent neural denoiser that turns <b>one path-traced sample per pixel</b> into a clean frame, running live inside Unreal Engine. Drag across the image to compare.</p>
   </header>
 
-  <div class="stage">
-  <div class="viewer" id="viewer" role="group" aria-label="Side-by-side comparison with draggable dividers">
-    <span class="hint" id="hint">Drag the lines to compare · double-click to zoom</span>
-    <div class="loading" id="loading" hidden>loading frame…</div>
-  </div>
-
-  <div class="controls">
-    <div class="group">
-      <span class="group-label">Scene</span>
-      <div class="scenes" id="scenes"></div>
-    </div>
-    <div class="group">
-      <span class="group-label">Zoom</span>
-      <div class="seg" id="zoomSeg">
-        <button type="button" id="zoom1" data-zoom="1" aria-pressed="true">1×</button>
-        <button type="button" id="zoom2" data-zoom="2" aria-pressed="false">2×</button>
-        <button type="button" id="zoom4" data-zoom="4" aria-pressed="false">4×</button>
-      </div>
-    </div>
-  </div>
-  <p class="viewer-note">Frames from the LS_Imidera sequence, rendered by Unreal's path tracer. Door: three of our networks on the same crop. Arcade hall: 1 sample per pixel against our denoiser. Use <kbd>←</kbd> <kbd>→</kbd> on a handle for fine steps.</p>
-  </div>
+  <section class="hero-cards">
+    <div class="cards" id="cards"></div>
+    <p class="caption">Same 1-spp door frame from LS_Imidera, three of our networks. Hover a card, click to open it, drag to compare.</p>
+  </section>
 
   <section>
-    <div class="eyebrow">Our networks</div>
-    <h2>Three models, one door</h2>
-    <div class="trio" id="trio">
-      <figure class="tcard">
-        <img src="img/door_kpn.jpg" alt="Door crop denoised by nb-KPN" loading="lazy">
-        <figcaption><b>nb-KPN</b><span>predicts per-pixel 5&times;5 kernels at three scales</span></figcaption>
-      </figure>
-      <figure class="tcard">
-        <img src="img/door_nbrae.jpg" alt="Door crop denoised by the motion-aware nb-rae" loading="lazy">
-        <figcaption><b>Motion-aware nb-rae</b><span>recurrent U-Net, memory warped by motion</span></figcaption>
-      </figure>
-      <figure class="tcard">
-        <img src="img/door_direct.jpg" alt="Door crop denoised by nb-Direct" loading="lazy">
-        <figcaption><b>nb-Direct</b><span>U-Net that regresses the lighting directly</span></figcaption>
-      </figure>
+    <div class="eyebrow">Another scene</div>
+    <h2>Arcade hall, 1 spp vs our denoiser</h2>
+    <div class="stage" style="margin-top:22px">
+      <div class="viewer" id="hallViewer" role="group" aria-label="Arcade hall: 1 spp against the denoised frame"></div>
     </div>
-    <p class="caption">Hover a card to open it up. Same crop of an LS_Imidera door, each network's output.</p>
   </section>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div><div class="eyebrow" id="modalSub"></div><h2 id="modalTitle"></h2></div>
+        <button type="button" class="modal-close" data-close aria-label="Close">&times;</button>
+      </div>
+      <div class="viewer modal-viewer" id="modalViewer" role="group" aria-label="1 spp against the denoised frame"></div>
+      <p class="caption">Drag to compare. Double-click to zoom. Esc closes.</p>
+    </div>
+  </div>
 
   <section>
     <div class="eyebrow">Results</div>
@@ -345,166 +377,101 @@ footer { padding-block: 64px calc(env(safe-area-inset-bottom, 0px) + 40px); colo
 
 <script>
 (function () {
-  // Each scene: images left to right; a draggable divider sits between neighbours.
-  var SCENES = [
-    { id: "door", name: "Door: 3 networks", sub: "same frame", thumb: "img/door_thumb.jpg",
-      items: [ { src: "img/door_kpn.jpg", label: "nb-KPN" },
-               { src: "img/door_nbrae.jpg", label: "Motion-aware nb-rae" },
-               { src: "img/door_direct.jpg", label: "nb-Direct" } ] },
-    { id: "hall", name: "Arcade hall", sub: "frame 425", thumb: "img/hall_thumb.jpg",
-      items: [ { src: "img/hall_noisy.jpg", label: "1 sample per pixel" },
-               { src: "img/hall_s3area_et.jpg", label: "Denoised", tag: "Ray Repair" } ] }
+  var NOISY = "img/door_noisy.jpg";
+  var MODELS = [
+    { id: "kpn", name: "nb-KPN", desc: "per-pixel 5×5 kernels at three scales", out: null },
+    { id: "rae", name: "Motion-aware nb-rae", desc: "recurrent U-Net, memory warped by motion", out: "img/door_nbrae.jpg" },
+    { id: "direct", name: "nb-Direct", desc: "U-Net that regresses the lighting directly", out: "img/door_direct.jpg" }
   ];
-  var GAP = 4; // minimum % between dividers
+  var ARROWS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6"/><path d="M15 6l6 6-6 6"/></svg>';
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
 
-  var viewer = document.getElementById("viewer");
-  var hint = document.getElementById("hint");
-  var loading = document.getElementById("loading");
-  var scenesEl = document.getElementById("scenes");
-  var state = { scene: 0, pos: [], zoom: 1, ox: 50, oy: 50 };
-  var layers = [], dividers = [], handles = [], labels = [];
-
-  function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
-
-  function render() {
-    var n = layers.length;
-    for (var i = 0; i < n - 1; i++) {
-      var p = state.pos[i];
-      layers[i].style.clipPath = "inset(0 " + (100 - p) + "% 0 0)";
-      dividers[i].style.left = p + "%";
-      handles[i].style.left = p + "%";
-      handles[i].setAttribute("aria-valuenow", String(Math.round(p)));
+  // A 1 spp | output slider inside `box` (a .viewer). Returns a setter for the split.
+  function compare(box, leftSrc, rightSrc, leftLabel, rightLabel, interactive) {
+    box.innerHTML = "";
+    var right = el("div", "layer"), left = el("div", "layer");
+    if (rightSrc) { var ri = el("img"); ri.src = rightSrc; ri.alt = ""; ri.draggable = false; right.appendChild(ri); }
+    else right.appendChild(el("div", "pending", "<div><b>Output coming soon</b>this model's frame will appear here</div>"));
+    var li = el("img"); li.src = leftSrc; li.alt = ""; li.draggable = false; left.appendChild(li);
+    var line = el("div", "divider"), handle = el("div", "handle", ARROWS);
+    var lab1 = el("span", "label l"); lab1.textContent = leftLabel;
+    var lab2 = el("span", "label r"); lab2.innerHTML = rightLabel;
+    [right, left, line, handle, lab1, lab2].forEach(function (n) { box.appendChild(n); });
+    var pos = 50;
+    function set(p) {
+      pos = Math.max(0, Math.min(100, p));
+      left.style.clipPath = "inset(0 " + (100 - pos) + "% 0 0)";
+      line.style.left = handle.style.left = pos + "%";
+      lab1.style.opacity = pos < 16 ? 0 : 1; lab2.style.opacity = pos > 84 ? 0 : 1;
+      handle.setAttribute("aria-valuenow", String(Math.round(pos)));
     }
-    for (var j = 0; j < n; j++) {
-      var start = j === 0 ? 0 : state.pos[j - 1];
-      var end = j === n - 1 ? 100 : state.pos[j];
-      labels[j].style.left = "calc(" + start + "% + 14px)";
-      labels[j].style.maxWidth = "calc(" + (end - start) + "% - 24px)";
-      labels[j].style.opacity = (end - start) < 12 ? 0 : 1;
+    set(50);
+    if (interactive) {
+      handle.tabIndex = 0; handle.setAttribute("role", "slider"); handle.setAttribute("aria-label", "Comparison split");
+      handle.setAttribute("aria-valuemin", "0"); handle.setAttribute("aria-valuemax", "100");
+      var drag = false;
+      function x(e) { var r = box.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; }
+      box.onpointerdown = function (e) { if (e.button !== 0) return; drag = true; try { box.setPointerCapture(e.pointerId); } catch (err) {} set(x(e)); };
+      box.onpointermove = function (e) { if (drag) set(x(e)); };
+      box.onpointerup = box.onpointercancel = box.onlostpointercapture = function () { drag = false; };
+      box.ondblclick = function (e) {
+        var r = box.getBoundingClientRect(), z = box.style.getPropertyValue("--zoom") === "2" ? 1 : 2;
+        box.style.setProperty("--ox", ((e.clientX - r.left) / r.width * 100) + "%");
+        box.style.setProperty("--oy", ((e.clientY - r.top) / r.height * 100) + "%");
+        box.style.setProperty("--zoom", z);
+      };
+      handle.onkeydown = function (e) {
+        var st = e.shiftKey ? 10 : 2;
+        if (e.key === "ArrowLeft") { set(pos - st); e.preventDefault(); }
+        else if (e.key === "ArrowRight") { set(pos + st); e.preventDefault(); }
+      };
     }
-  }
-  function setPos(i, p) {
-    var lo = i === 0 ? 0 : state.pos[i - 1] + GAP;
-    var hi = i === state.pos.length - 1 ? 100 : state.pos[i + 1] - GAP;
-    state.pos[i] = Math.max(lo, Math.min(hi, p));
-    render();
-  }
-  function setZoom(z, ox, oy) {
-    state.zoom = z;
-    if (ox != null) { state.ox = ox; state.oy = oy; }
-    viewer.style.setProperty("--zoom", z);
-    viewer.style.setProperty("--ox", state.ox + "%");
-    viewer.style.setProperty("--oy", state.oy + "%");
-    var bs = document.querySelectorAll("#zoomSeg button");
-    for (var i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", String(Number(bs[i].getAttribute("data-zoom")) === z));
-  }
-
-  function show(k) {
-    state.scene = k;
-    var s = SCENES[k], n = s.items.length;
-    [].concat(layers, dividers, handles, labels).forEach(function (e) { e.remove(); });
-    layers = []; dividers = []; handles = []; labels = [];
-    state.pos = [];
-    for (var i = 1; i < n; i++) state.pos.push(100 * i / n);
-    var pending = n, finished = false;
-    loading.hidden = false;
-    function done() { if (--pending <= 0 && !finished) { finished = true; loading.hidden = true; } }
-    // stack: last image at the bottom (full), earlier ones on top, clipped at their divider
-    for (var j = n - 1; j >= 0; j--) {
-      var layer = el("div", "layer"), img = el("img");
-      img.alt = ""; img.draggable = false;
-      img.onload = done; img.onerror = done; img.src = s.items[j].src;
-      if (img.complete && img.naturalWidth) done();
-      layer.appendChild(img);
-      viewer.insertBefore(layer, hint);
-      layers[j] = layer;
-    }
-    for (var d = 0; d < n - 1; d++) {
-      var line = el("div", "divider"), h = el("div", "handle");
-      h.tabIndex = 0; h.setAttribute("role", "slider");
-      h.setAttribute("aria-label", "Divider between " + s.items[d].label + " and " + s.items[d + 1].label);
-      h.setAttribute("aria-valuemin", "0"); h.setAttribute("aria-valuemax", "100");
-      h.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6"/><path d="M15 6l6 6-6 6"/></svg>';
-      (function (idx) {
-        h.addEventListener("keydown", function (e) {
-          var step = e.shiftKey ? 10 : 2;
-          if (e.key === "ArrowLeft") { setPos(idx, state.pos[idx] - step); e.preventDefault(); }
-          else if (e.key === "ArrowRight") { setPos(idx, state.pos[idx] + step); e.preventDefault(); }
-          firstTouch();
-        });
-      })(d);
-      viewer.insertBefore(line, hint); viewer.insertBefore(h, hint);
-      dividers.push(line); handles.push(h);
-    }
-    for (var m = 0; m < n; m++) {
-      var lab = el("span", "label");
-      lab.textContent = s.items[m].label;
-      if (s.items[m].tag) { var t = el("span", "tag"); t.textContent = s.items[m].tag; lab.appendChild(t); }
-      viewer.insertBefore(lab, hint);
-      labels.push(lab);
-    }
-    render();
-    var bs = document.querySelectorAll(".scene");
-    for (var q = 0; q < bs.length; q++) bs[q].setAttribute("aria-pressed", String(q === k));
+    return set;
   }
 
-  SCENES.forEach(function (s, i) {
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "scene"; b.id = "scene-" + s.id;
-    b.setAttribute("aria-pressed", "false");
-    b.innerHTML = '<img alt="" src="' + s.thumb + '"><span>' + s.name + '<small>' + s.sub + '</small></span>';
-    b.addEventListener("click", function () { show(i); });
-    scenesEl.appendChild(b);
+  // ---- cards
+  var cards = document.getElementById("cards");
+  var modal = document.getElementById("modal"), mView = document.getElementById("modalViewer");
+  var lastFocus = null;
+  MODELS.forEach(function (m) {
+    var card = el("div", "ccard"); card.tabIndex = 0; card.setAttribute("role", "button");
+    card.setAttribute("aria-label", "Open the " + m.name + " comparison");
+    var v = el("div", "viewer"); card.appendChild(v);
+    compare(v, NOISY, m.out, "1 spp", m.name, false);
+    card.appendChild(el("span", "ccard-open", "Click to open"));
+    var meta = el("div", "ccard-meta"); meta.appendChild(el("b", "", m.name)); meta.appendChild(el("span", "", m.desc));
+    card.appendChild(meta);
+    function open() { lastFocus = card; openModal(m); }
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    cards.appendChild(card);
   });
 
-  var active = -1, touched = false;
-  function xPct(e) { var r = viewer.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; }
-  function nearest(x) {
-    var best = 0;
-    for (var i = 1; i < state.pos.length; i++) if (Math.abs(state.pos[i] - x) < Math.abs(state.pos[best] - x)) best = i;
-    return best;
+  function openModal(m) {
+    document.getElementById("modalTitle").textContent = m.name;
+    document.getElementById("modalSub").textContent = "1 spp vs " + m.name;
+    mView.style.setProperty("--zoom", 1);
+    modal.hidden = false;
+    var set = compare(mView, NOISY, m.out, "1 sample per pixel", m.name, true);
+    document.body.style.overflow = "hidden";
+    modal.querySelector(".modal-close").focus();
+    // gentle sweep so it reads as a slider
+    if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      var t0 = null;
+      (function step(ts) { if (t0 === null) t0 = ts; var t = Math.min(1, (ts - t0) / 1600);
+        set(50 + 20 * Math.sin(t * Math.PI * 2) * (1 - t)); if (t < 1 && !modal.hidden) requestAnimationFrame(step); })(performance.now());
+    }
   }
-  function firstTouch() { if (!touched) { touched = true; hint.style.opacity = 0; } }
-  viewer.addEventListener("pointerdown", function (e) {
-    if (e.button !== 0 || !state.pos.length) return;
-    firstTouch();
-    var x = xPct(e); active = nearest(x);
-    try { viewer.setPointerCapture(e.pointerId); } catch (err) {}
-    setPos(active, x);
-  });
-  viewer.addEventListener("pointermove", function (e) { if (active >= 0) setPos(active, xPct(e)); });
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) {
-    viewer.addEventListener(t, function () { active = -1; });
-  });
-  viewer.addEventListener("dblclick", function (e) {
-    var r = viewer.getBoundingClientRect();
-    setZoom(state.zoom === 1 ? 2 : 1, ((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
-  });
-  var zoomBtns = document.querySelectorAll("#zoomSeg button");
-  for (var z = 0; z < zoomBtns.length; z++) {
-    zoomBtns[z].addEventListener("click", function () { setZoom(Number(this.getAttribute("data-zoom"))); });
+  function closeModal() {
+    modal.hidden = true; mView.innerHTML = ""; document.body.style.overflow = "";
+    if (lastFocus) lastFocus.focus();
   }
+  modal.addEventListener("click", function (e) { if (e.target.hasAttribute("data-close")) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
 
-  setZoom(1, 50, 50); show(0);
-
-  window.addEventListener("load", function () {
-    SCENES.forEach(function (s) { s.items.forEach(function (it) { var im = new Image(); im.src = it.src; }); });
-  });
-
-  // one gentle sweep of every divider on load, so viewers see it is interactive
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reduce) {
-    var base = state.pos.slice(), t0 = null, dur = 2400;
-    var step = function (ts) {
-      if (touched || state.scene !== 0) return;
-      if (t0 === null) t0 = ts;
-      var t = Math.min(1, (ts - t0) / dur), off = 9 * Math.sin(t * Math.PI * 2) * (1 - t);
-      for (var i = 0; i < base.length; i++) state.pos[i] = base[i] + (i % 2 ? -off : off);
-      render();
-      if (t < 1) requestAnimationFrame(step);
-    };
-    setTimeout(function () { requestAnimationFrame(step); }, 800);
-  }
+  // ---- arcade hall: full inline slider
+  compare(document.getElementById("hallViewer"), "img/hall_noisy.jpg", "img/hall_s3area_et.jpg",
+          "1 sample per pixel", 'Denoised<span class="tag">Ray Repair</span>', true);
 })();
 </script>
 </body>
